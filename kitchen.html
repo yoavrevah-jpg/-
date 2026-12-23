@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="המטבח">
+<meta name="theme-color" content="#15100d">
+<title>המטבח | כריך בשר מפורק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#15100d;--surface:#211914;--surface-2:#2c211a;--line:#44352a;--control:#836b59;--text:#f8eee1;--muted:#c0ae9d;--ember:#f59354;--ember-soft:#3b2416;--on-ember:#1d0f06;--error:#ffb4a3;--display:"Rubik",system-ui,Arial,sans-serif;--body:"Rubik",system-ui,"Segoe UI",Arial,sans-serif;--r:12px;--nav:64px;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding:84px 0 24px}
+body{margin:0;color:var(--text);font:400 16px/1.5 var(--body)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+h1{font:800 30px/1.15 var(--display);letter-spacing:-.02em}h2{font:800 21px/1.25 var(--display)}h3{font-size:16px;font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:14px}.err{color:var(--error);font-size:14px;font-weight:500}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{min-height:46px;padding:8px 16px;border:1px solid var(--control);border-radius:var(--r);background:none;font-weight:600;transition:background 160ms ease-out}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.primary{background:var(--ember);border-color:var(--ember);color:var(--on-ember)}.primary:hover:not(:disabled){background:#ffa66d}
+.icon{width:46px;padding:0;display:grid;place-items:center}
+input:not([type=checkbox]),select{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--control);border-radius:var(--r);background:var(--surface);font-size:16px}
+label.f{display:block;font-size:14px;font-weight:600}label.f>*{margin-top:6px;font-weight:400}
+
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+#login form{width:min(360px,100%);display:grid;gap:18px}
+
+#app{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{border-bottom:1px solid var(--line)}
+.head{max-width:880px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:8px}
+.head{min-height:66px}.week{flex:1;line-height:1.25}.week b{display:block;font-size:18px}
+nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+nav button{height:var(--nav);border:0;background:none;color:var(--muted);display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;font-weight:600}
+nav button{padding:0;box-shadow:inset 0 -3px 0 transparent}nav button[aria-current]{color:var(--ember);box-shadow:inset 0 -3px 0 var(--ember)}
+main{max-width:880px;margin:auto;padding:24px 20px}main:focus{outline:none}
+.banner{background:var(--ember-soft);padding:10px 20px;text-align:center;font-size:14px}
+.top{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.facts b{font-size:26px;line-height:1.2;display:block}
+
+.hour{padding-top:28px}
+.hour-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.slot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.slot>div:first-child{font-weight:700;font-size:20px;padding-top:7px}.slot small{display:block;font:400 13px/1.4 var(--body);color:var(--muted)}
+.order+.order{border-top:1px dashed var(--line)}
+.order-row{display:flex;gap:8px;align-items:flex-start}.order-row .check{flex:1;min-width:0}.small{padding:6px 12px;font-size:14px;min-height:44px;margin-top:3px}.ask{padding:0 0 14px}.ask p{margin-bottom:10px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;min-height:46px}
+.check input{appearance:none;width:26px;height:26px;margin:0;flex:none;border:2px solid var(--control);border-radius:7px;cursor:pointer}
+.check input:checked{border-color:var(--ember);background:var(--ember) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d0f06' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+.check>span{min-width:0;flex:1;overflow-wrap:anywhere}
+.check b{font-weight:600}.check input:checked+span>b{text-decoration:line-through;color:var(--muted)}
+.check .muted{display:block}
+
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:20px}
+.days button{min-height:54px;padding:4px;border:1px solid var(--control);border-radius:var(--r);background:none;font-weight:600;line-height:1.25}
+.days small{display:block;font-size:12px;font-weight:400}
+.days [aria-pressed=true]{background:var(--ember);border-color:var(--ember);color:var(--on-ember)}
+.tasks li+li{border-top:1px solid var(--line)}.tasks .check{padding:14px 0}
+
+.kg{display:grid;grid-template-columns:46px minmax(80px,130px) 46px;gap:8px;margin:8px 0 20px}
+.kg input{text-align:center;font-size:22px;font-weight:700}
+.group{padding-top:28px}.group h2{margin-bottom:6px}
+.pairrow{display:flex;justify-content:space-between;gap:16px}.amt{font-weight:600;white-space:nowrap}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px}.edit summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ember);font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edit{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line);grid-template-columns:repeat(6,minmax(0,1fr)) 46px}
+.edit .wide{grid-column:1/-2}.edit .half{grid-column:span 3}
+.log button{width:100%;padding:16px 0;border:0;background:none;text-align:start;display:flex;justify-content:space-between;gap:16px}.log li+li{border-top:1px solid var(--line)}.log b,.log .muted{display:block}
+.tag{display:inline-block;margin-inline-start:8px;padding:1px 10px;border:1px solid var(--control);border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;vertical-align:middle}.tag.open{background:var(--ember);border-color:var(--ember);color:var(--on-ember)}
+.stack{display:grid;gap:16px;margin-top:24px}textarea{width:100%;font:inherit;color:inherit;padding:12px;border:1px solid var(--control);border-radius:var(--r);background:var(--surface)}
+.recipe{padding:0 38px 14px 0}.recipe summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ember);font-size:14px;font-weight:600}
+.ings{width:100%;border-collapse:collapse}.ings th,.ings td{padding:9px 0;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}.ings th{font-size:14px;font-weight:600;color:var(--muted)}.ings :is(th,td)+:is(th,td){text-align:end;padding-inline-start:12px;white-space:nowrap}
+.steps{margin:14px 0 0;padding-inline-start:22px;max-width:65ch}.steps li{padding:4px 0}.tasks .steps li+li{border:0}
+.empty{padding:40px 0;text-align:center}
+#toast{position:fixed;z-index:30;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:20px;max-width:440px;margin:auto;padding:12px 16px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--error);display:flex;align-items:center;justify-content:space-between;gap:12px}
+@media(min-width:960px){
+ nav{grid-template-columns:repeat(6,auto);justify-content:center;gap:4px}
+ nav button{height:58px;display:flex;align-items:center;padding:0 18px;gap:10px;font-size:16px}
+ .slot{grid-template-columns:90px minmax(0,1fr)}
+}
+@media print{header,nav,.kg,.banner{display:none!important}#app{padding:0}body,html{background:#fff;color:#000}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login" hidden><form>
+<div><h1>המטבח</h1><p class="muted">הכניסה מיועדת לבעל העסק בלבד.</p></div>
+<label class="f">אימייל<input id="email" type="email" autocomplete="username" required dir="ltr"></label>
+<label class="f">סיסמה<input id="password" type="password" autocomplete="current-password" required dir="ltr"></label>
+<p id="loginError" class="err" role="alert"></p>
+<button class="btn primary">כניסה</button>
+</form></div>
+
+<div id="app" hidden>
+<nav aria-label="ראשי">
+<button data-v="orders"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>הזמנות</button>
+<button data-v="tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></svg>משימות</button>
+<button data-v="amounts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg>כמויות</button>
+<button data-v="recipes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>מתכונים</button>
+<button data-v="log"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 4v16M12 9h3M12 13h3"/></svg>יומן</button>
+<button data-v="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>הגדרות</button>
+</nav>
+<p id="demo" class="banner" hidden>תצוגת הדגמה: ההזמנות כאן מומצאות ושינויים לא נשמרים.</p>
+<header><div class="head">
+<div class="week"><b id="weekDate"></b><span id="weekRel" class="muted"></span></div>
+<button class="btn" id="endBtn" hidden>סיום הסשן</button>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="alert" hidden><span></span><button class="btn">נסו שוב</button></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const URL_='https://brhuzgepukqqsmvdatpy.supabase.co',KEY='sb_publishable_iuxpkTmLpeAjsnZsAKpeFg_vg_oy_wW',PRICE=42,SALE_DOW=4,TZ='Asia/Jerusalem';
+const DEMO=new URLSearchParams(location.search).has('demo');
+const $=id=>document.getElementById(id),main=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DRINKS=[['cola_quantity','קולה',6],['cola_zero_quantity','קולה זירו',6],['sprite_quantity','ספרייט',6],['fanta_exotic_quantity','פאנטה אקזוטיק',8],['lime_soda_quantity','סודה ליים',4]];
+const DKEYS=['cola','cola_zero','sprite','fanta_exotic','lime_soda'];
+const PRICES={sandwich:PRICE,...Object.fromEntries(DKEYS.map((k,i)=>[k,DRINKS[i][2]]))};
+const DAYS=[[-3,'שני'],[-2,'שלישי'],[-1,'רביעי'],[0,'חמישי']];
+/* The owner's list, tasks and recipes live only in the private database (kitchen_state, key settings). */
+const ONE={'כפות':'כף אחת','כפיות':'כפית אחת','יחידות':'יחידה אחת','צרורות':'צרור אחד','מיכלים':'מיכל אחד','בקבוקים':'בקבוק אחד'};
+const UNITS=['גרם','מ״ל','כפות','כפיות','יחידות','צרורות','מיכלים','בקבוקים','צנצנות 500'];
+
+let cancelled=[],asking=null,recipe=null,editing=false,view,sale,day,settings,week,cur=null,sessions=[],stock={},detail=null,orders=[],loadedAt=null,timer,session=null,loadSeq=0;
+
+/* Dates: every order belongs to the Thursday on or after the day it was placed */
+const iso=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d??Date.now()));
+const add=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+const saleOf=s=>add(s,(SALE_DOW-new Date(s+'T12:00:00Z').getUTCDay()+7)%7);
+const nice=s=>{const [,m,d]=s.split('-').map(Number);return d+'.'+m;};
+
+/* Connection */
+const store={get(){try{return JSON.parse(localStorage.getItem('kitchenSession'));}catch(e){return null;}},set(v){try{v?localStorage.setItem('kitchenSession',JSON.stringify(v)):localStorage.removeItem('kitchenSession');}catch(e){}}};
+class AuthError extends Error{}
+async function call(path,o={}){
+ let r;try{r=await fetch(URL_+path,{...o,headers:{apikey:KEY,'Content-Type':'application/json',...o.headers}});}catch(e){throw new Error('אין חיבור לשרת.');}
+ const t=await r.text();let d=null;try{d=t?JSON.parse(t):null;}catch(e){}
+ if(!r.ok){const e=new (r.status===401?AuthError:Error)((d&&(d.message||d.msg||d.error_description))||'שגיאה '+r.status);e.status=r.status;throw e;}
+ return d;
+}
+let refreshing=null;
+function refresh(){
+ return refreshing||(refreshing=call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})})
+  .then(s=>{session=s;store.set(s);},e=>{if(e.status>=400&&e.status<500){signOut('פג תוקף הכניסה. היכנסו שוב.');throw new AuthError('');}throw e;})
+  .finally(()=>{refreshing=null;}));
+}
+async function db(path,o={}){
+ const go=()=>call(path,{...o,headers:{...o.headers,Authorization:'Bearer '+session.access_token}});
+ try{return await go();}catch(e){if(!(e instanceof AuthError))throw e;await refresh();return go();}
+}
+function signOut(msg=''){session=null;cancelled=[];asking=null;store.set(null);clearInterval(timer);orders=[];main.innerHTML='';$('app').hidden=true;$('login').hidden=false;$('loginError').textContent=msg;}
+$('login').querySelector('form').onsubmit=async e=>{
+ e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('loginError').textContent='';
+ try{
+  session=await call('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+  if(!await db('/rest/v1/rpc/is_kitchen_admin',{method:'POST',body:'{}'})){signOut('לחשבון הזה אין הרשאה למטבח.');return;}
+  store.set(session);$('password').value='';await start();
+ }catch(x){session=null;$('loginError').textContent=x.status===400?'האימייל או הסיסמה לא נכונים.':'הכניסה לא הצליחה. '+x.message;}
+ finally{b.disabled=false;}
+};
+
+/* Load and save */
+const clone=x=>JSON.parse(JSON.stringify(x));
+/* Unsaved changes are also kept on this device, so closing the page cannot lose them. */
+const backup={get(){try{return JSON.parse(localStorage.getItem('kitchenPending'))||[];}catch(e){return [];}},set(){try{pending.size?localStorage.setItem('kitchenPending',JSON.stringify([...pending])):localStorage.removeItem('kitchenPending');}catch(e){}}};
+const pending=new Map(DEMO?[]:backup.get());let saveTimer;
+function save(key,value){if(DEMO)return;pending.set(key,clone(value));backup.set();clearTimeout(saveTimer);saveTimer=setTimeout(flush,500);}
+async function flush(){
+ clearTimeout(saveTimer);if(!pending.size||!session)return;
+ let failed='';
+ await Promise.all([...pending].map(async([key,value])=>{
+  try{
+   const [field,id]=key.split(':'),body=JSON.stringify(id?{[field]:value}:{key,value,updated_at:new Date().toISOString()}),keepalive=body.length<20000;
+   if(id)await db('/rest/v1/kitchen_sessions?id=eq.'+id,{method:'PATCH',keepalive,headers:{Prefer:'return=minimal'},body});
+   else await db('/rest/v1/kitchen_state?on_conflict=key',{method:'POST',keepalive,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body});
+   if(pending.get(key)===value){pending.delete(key);backup.set();}
+  }catch(e){failed=e.message||'נסו שוב.';}
+ }));
+ toast(failed?'השינוי לא נשמר. '+failed:'',flush);
+}
+/* A field that is still being typed in counts as a change when the page is hidden or closed */
+function leaving(){const e=document.activeElement;if(main.contains(e)&&e.matches('input:not([type=checkbox]),textarea'))e.dispatchEvent(new Event('change',{bubbles:true}));flush();}
+addEventListener('pagehide',leaving);
+function toast(msg,retry){$('toast').hidden=!msg;$('toast').querySelector('span').textContent=msg;$('toast').querySelector('button').onclick=()=>{$('toast').hidden=true;retry&&retry();};}
+const saveWeek=()=>save('progress:'+cur.id,week),saveSettings=()=>save('settings',settings);
+const setOrders=o=>{orders=o.filter(x=>!x.cancelled_at);cancelled=o.filter(x=>x.cancelled_at);};
+async function getOrders(s){
+ if(DEMO)return s.demo||[];
+ const e=encodeURIComponent;
+ return db(`/rest/v1/orders?select=*&created_at=gte.${e(s.orders_from)}${s.closed_at?`&created_at=lte.${e(s.closed_at)}`:''}&order=created_at.asc&limit=1000`);
+}
+async function rpc(name,args){
+ if(DEMO)return demoRpc(name,args);
+ await flush();if(pending.size)throw new Error('יש שינויים שעוד לא נשמרו.');
+ return db('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)});
+}
+async function load(){
+ const seq=++loadSeq;
+ main.innerHTML='<p class="empty muted">טוען...</p>';
+ try{
+  await flush();
+  if(DEMO){settings??=await (await fetch('kitchen-demo.json')).json();sessions=demoSessions;stock=demoStock;}
+  else{
+   const [st,se,pr]=await Promise.all([db('/rest/v1/kitchen_state?select=value&key=eq.settings'),db('/rest/v1/kitchen_sessions?select=*&order=id.desc&limit=500'),db('/rest/v1/products?select=name,stock')]);
+   if(seq!==loadSeq)return;
+   settings=pending.get('settings')||st[0]?.value||settings;if(!settings)throw new Error('הרשימה שלכם לא נמצאה.');sessions=se;settings.recipes??=[];stock=Object.fromEntries(pr.map(x=>[x.name,x.stock]));
+  }
+  const c=sessions.find(s=>!s.closed_at)||null,o=c?await getOrders(c):[];
+  if(seq!==loadSeq)return;
+  cur=c;setOrders(o);loadedAt=new Date();
+  if(cur){sale=cur.sale_date;week=cur.progress={tasks:{},orders:{},shop:{},...(pending.get('progress:'+cur.id)||cur.progress)};cur.closing=pending.get('closing:'+cur.id)||cur.closing||{};
+   const off=Math.round((new Date(iso())-new Date(sale))/864e5);day??=DAYS.some(d=>d[0]===off)?off:off>0?0:-3;view??=off===0?'orders':'tasks';}
+  else{week=null;view??='tasks';}
+  draw();
+ }catch(e){
+  if(seq!==loadSeq||!session&&!DEMO)return;
+  main.innerHTML=`<div class="empty"><p class="err">לא הצלחנו לטעון את הנתונים. ${esc(e.message)}</p><br><button class="btn" id="again">נסו שוב</button></div>`;$('again').onclick=load;
+ }
+}
+async function poll(){
+ if(document.hidden||!cur)return;const c=cur;
+ try{const o=await getOrders(c);if(c!==cur)return;setOrders(o);loadedAt=new Date();if(view==='orders'||view==='log'&&!detail)draw();if(!pending.size)toast('');}
+ catch(e){if(session||DEMO)toast('ההזמנות לא מתעדכנות כרגע. '+e.message,poll);}
+}
+
+/* Amounts */
+const rawKg=()=>Number(cur.raw_kg);
+/* exact = calculated amount; made = whole sandwiches that can be sold on the site */
+const exact=kg=>kg*settings.benchSandwiches/settings.benchKg;
+const made=kg=>Math.floor(exact(kg)+1e-9);
+const ordered=()=>orders.reduce((n,o)=>n+o.sandwich_quantity,0);
+const f=(n,d=2)=>n.toLocaleString('he-IL',{maximumFractionDigits:d});
+function amt(q,u){
+ if(u==='גרם'||u==='מ״ל')return q>=1000?f(q/1000)+(u==='גרם'?' ק״ג':' ליטר'):f(q)+' '+u;
+ return u==='צנצנות 500'?`${f(q)} × 500`:q===1&&ONE[u]?ONE[u]:`${f(q)} ${u}`;
+}
+/* Recipes. The shopping list wins when an item is in both, so nothing is counted twice. */
+const norm=s=>s.replace(/["'״׳’`]/g,'').replace(/\s+/g,' ').trim();
+const filled=x=>x.ings.some(i=>i.name)||!!x.steps.trim();
+const ingAmt=(x,i,kg)=>i.qty===null?'לפי הצורך':amt(i.qty*kg/x.kg,i.unit);
+function recipeNeeds(kg){
+ const m=new Map();
+ for(const x of settings.recipes)if(x.day!==null)for(const i of x.ings){
+  const k=norm(i.name);if(!k||k==='מים')continue;
+  if(!m.has(k))m.set(k,{name:i.name,units:{}});
+  if(i.qty!==null){const u=m.get(k).units;u[i.unit]=(u[i.unit]||0)+i.qty*kg/x.kg;}
+ }
+ for(const n of m.values())n.text=Object.entries(n.units).map(([u,q])=>amt(q,u)).join(' + ')||'לפי הצורך';
+ return m;
+}
+const listed=()=>new Set(settings.items.map(i=>norm(i.name)));
+const extras=kg=>{const s=listed();return [...recipeNeeds(kg)].filter(([k])=>!s.has(k)).map(([k,n])=>({id:'x:'+k,name:n.name,amount:n.text}));};
+const show=(i,kg=rawKg())=>i.qty===null?recipeNeeds(kg).get(norm(i.name))?.text||'לפי הצורך':amt(i.qty*kg/settings.benchKg,i.unit);
+const snapshot=kg=>[{name:'בשר נא',amount:f(kg)+' ק״ג'},...settings.items.map(i=>({name:i.name,amount:show(i,kg)})),...extras(kg).map(({name,amount})=>({name,amount})),
+ ...settings.recipes.filter(x=>x.day!==null&&filled(x)).map(x=>({recipe:x.name,ings:x.ings.filter(i=>i.name).map(i=>({name:i.name,amount:ingAmt(x,i,kg)})),steps:x.steps}))];
+const groups=()=>[...new Set(settings.items.map(i=>i.group))];
+const taskText=t=>t.items.map(id=>{if(id==='meat')return `${f(rawKg())} ק״ג בשר נא`;const i=settings.items.find(x=>x.id===id);return i?i.name+(show(i)==='לפי הצורך'?'':' '+show(i)):'';}).filter(Boolean).join(', ');
+
+/* Views */
+function drawHead(){
+ $('weekDate').textContent=cur?`סשן פתוח, חמישי ${nice(sale)}`:'אין סשן פתוח';
+ $('weekRel').textContent=cur?`${f(rawKg())} ק״ג בשר, ${cur.planned_sandwiches} כריכים`:'';
+ $('endBtn').hidden=!cur||view==='end';
+}
+function draw(){
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ drawHead();if(!settings)return;
+ if(!cur&&!['log','settings','recipes'].includes(view))return drawOpen();
+ ({orders:drawOrders,tasks:drawTasks,amounts:drawAmounts,settings:drawSettings,recipes:drawRecipes,log:drawLog,end:drawEnd})[view]();
+}
+const kgBox=(id,v)=>`<div class="kg"><button class="btn icon" type="button" data-kg="1" aria-label="הוסף קילו">+</button><input id="${id}" class="num" type="number" inputmode="decimal" min="0" max="500" step="any" value="${v}"><button class="btn icon" type="button" data-kg="-1" aria-label="הפחת קילו">−</button></div>`;
+function bindKg(id,fn){const e=$(id);e.oninput=()=>fn(Number(e.value));main.querySelectorAll('[data-kg]').forEach(b=>b.onclick=()=>{e.value=Math.min(500,Math.max(0,Number(e.value)+Number(b.dataset.kg)));fn(Number(e.value));});}
+const okKg=k=>Number.isFinite(k)&&k>0&&k<=500&&made(k)>0;
+async function act(btn,err,fn){btn.disabled=true;$(err).textContent='';try{await fn();}catch(e){if($(err))$(err).textContent='הפעולה לא הצליחה. '+e.message;}finally{btn.disabled=false;}}
+function drawOpen(){
+ const next=saleOf(iso()),D=DRINKS.map((d,i)=>[DKEYS[i],d[1]]);
+ main.innerHTML=`<div class="top"><div><h1>פתיחת סשן</h1><p class="muted num">למכירה ביום חמישי, ${nice(next)}</p></div></div>
+ <label for="okg"><h2>כמה ק״ג בשר נא יש לכם?</h2></label>${kgBox('okg','')}<div id="preview" aria-live="polite"></div>
+ <details style="margin:20px 0"><summary style="cursor:pointer;min-height:44px;font-weight:600">שתייה במלאי</summary><div class="two">${D.map(([k,n])=>`<label class="f">${n}<input type="number" inputmode="numeric" min="0" max="1000" step="1" data-drink="${k}" value="${stock[k]??0}"></label>`).join('')}</div></details>
+ <p id="openErr" class="err" role="alert"></p><button class="btn primary" id="openGo" style="width:100%;margin-top:12px" disabled>פתיחת הסשן</button>`;
+ bindKg('okg',k=>{$('openGo').disabled=!okKg(k);$('preview').innerHTML=okKg(k)?`<div class="facts num"><div><b>${f(exact(k))}</b><span class="muted">כריכים</span></div></div><p class="muted" style="margin-top:16px">בפתיחה, ${made(k)} כריכים יעלו למכירה באתר ושעות האיסוף יתפנו. הזמנות שכבר נכנסו לסשן הזה ייספרו.</p>`:'';});
+ $('openGo').onclick=e=>act(e.target,'openErr',async()=>{
+  const k=Number($('okg').value),drinks={};
+  for(const x of main.querySelectorAll('[data-drink]')){const v=Number(x.value);if(x.value===''||!Number.isInteger(v)||v<0||v>1000)throw new Error('בדקו את כמויות השתייה.');drinks[x.dataset.drink]=v;}
+  await rpc('kitchen_open_session',{p_raw_kg:k,p_sandwiches:made(k),p_sale_date:next,p_amounts:snapshot(k),p_drinks:drinks});
+  day=undefined;view='tasks';await load();scrollTo(0,0);
+ });
+}
+/* Closing figures. They save as drafts, so expenses can be entered during the week. */
+const FIELDS=[['leftover_kg','בשר מוכן שנשאר, בק״ג'],['bit','התקבל ב‑Bit, ₪'],['cash','התקבל במזומן, ₪'],['expenses','הוצאות, ₪']];
+const closingForm=s=>`<div class="stack" data-close="${s.id}"><div class="two">${FIELDS.map(([k,n])=>`<label class="f">${n}<input type="number" inputmode="decimal" min="0" step="any" data-c="${k}" value="${s.closing[k]??''}"></label>`).join('')}</div><label class="f">הערות<textarea rows="3" data-c="notes">${esc(s.closing.notes)}</textarea></label></div>`;
+const money=x=>x.sandwich*x.prices.sandwich+DKEYS.reduce((n,k)=>n+x[k]*x.prices[k],0);
+const tally=()=>({orders:orders.length,prices:PRICES,sandwich:ordered(),...Object.fromEntries(DKEYS.map((k,i)=>[k,orders.reduce((n,o)=>n+(o[DRINKS[i][0]]||0),0)]))});
+const got=c=>c.bit==null&&c.cash==null?null:(c.bit||0)+(c.cash||0);
+const fact=(v,n)=>`<div><b>${v}</b><span class="muted">${n}</span></div>`;
+function result(s,x){
+ const g=got(s.closing),e=s.closing.expenses;
+ return `<div class="facts num" id="facts">${fact(f(Number(s.raw_kg))+' ק״ג','בשר נא')}${fact(`${x.sandwich} מתוך ${s.planned_sandwiches}`,'כריכים נמכרו')}${fact(Math.max(0,s.planned_sandwiches-x.sandwich),'כריכים לא נמכרו')}${fact(x.orders,'הזמנות')}${fact(f(money(x))+' ₪','סכום ההזמנות')}${g===null?'':fact(f(g)+' ₪','התקבל')}${g===null||e==null?'':fact(f(g-e)+' ₪','רווח')}</div>`;
+}
+const drinkLine=x=>DKEYS.map((k,i)=>x[k]?`${DRINKS[i][1]} ${x[k]}`:'').filter(Boolean).join(', ')||'לא נמכרה שתייה';
+function drawEnd(){
+ main.innerHTML=`<div class="top"><div><h1>סיום הסשן</h1><p class="muted">אפשר להשאיר שדות ריקים ולהשלים אחר כך ביומן.</p></div><button class="btn" id="back">חזרה</button></div>${result(cur,tally())}${closingForm(cur)}
+ <p style="margin:24px 0 12px">אחרי הסיום האתר יפסיק לקבל הזמנות עד לפתיחת הסשן הבא.</p><p id="endErr" class="err" role="alert"></p><button class="btn primary" id="endGo" style="width:100%;margin-top:8px">סיום ושמירה ביומן</button>`;
+ $('back').onclick=()=>{view='tasks';draw();};
+ $('endGo').onclick=e=>act(e.target,'endErr',async()=>{
+  const id=cur.id;await rpc('kitchen_close_session',{p_session:id,p_closing:cur.closing,p_amounts:snapshot(rawKg()),p_prices:PRICES});
+  view='log';detail=id;await load();scrollTo(0,0);
+ });
+}
+const tag=s=>s.closed_at?'<span class="tag">סגור</span>':'<span class="tag open">פתוח</span>';
+const totals=s=>s.closed_at?s.summary:tally();
+const fullDate=s=>s.sale_date.split('-').reverse().map(Number).join('.');
+function drawLog(){
+ const s=sessions.find(x=>x.id===detail);
+ if(!s){
+  main.innerHTML=`<div class="top"><h1>יומן סשנים</h1></div>${sessions.length?`<ul class="log">${sessions.map(x=>{const g=got(x.closing),n=totals(x);return `<li><button data-log="${x.id}"><span><b class="num">חמישי, ${fullDate(x)}${tag(x)}</b><span class="muted num">${f(Number(x.raw_kg))} ק״ג, נמכרו ${n.sandwich} מתוך ${x.planned_sandwiches}</span></span><b class="num">${f(g??money(n))} ₪<span class="muted">${g===null?'סכום ההזמנות':'התקבל'}</span></b></button></li>`;}).join('')}</ul>`:'<p class="empty muted">כאן יופיע כל סשן מרגע שתפתחו אותו.</p>'}`;return;
+ }
+ const sum=totals(s),amounts=s.closed_at?s.amounts:snapshot(rawKg());
+ main.innerHTML=`<div class="top"><div><h1 class="num">סשן ${fullDate(s)}${tag(s)}</h1><p class="muted">${esc(drinkLine(sum))}</p></div><button class="btn" id="back">חזרה ליומן</button></div>${s.closed_at?'':'<button class="btn primary" id="resume" style="margin-bottom:20px">המשך הסשן</button>'}${result(s,sum)}
+ <section class="group"><h2>סיכום</h2>${closingForm(s)}</section>
+ <section class="group"><h2>הכמויות בסשן</h2><ul class="tasks num">${amounts.filter(a=>!a.recipe).map(a=>`<li class="pairrow" style="padding:10px 0"><span>${esc(a.name)}</span><span class="amt">${esc(a.amount)}</span></li>`).join('')}</ul></section>
+ ${amounts.some(a=>a.recipe)?`<section class="group"><h2>המתכונים בסשן</h2>${amounts.filter(a=>a.recipe).map(a=>`<details class="recipe" style="padding-inline:0"><summary>${esc(a.recipe)}</summary>${ingTable(a.ings.map(i=>[i.name,i.amount]))}${stepList(a.steps)}</details>`).join('')}</section>`:''}
+ <section class="group"><h2>הזמנות</h2><ul class="tasks num" id="oldOrders"><li class="muted">טוען...</li></ul></section>
+ ${!cur&&s.id===sessions[0].id?'<section class="group"><p class="muted">סיימתם בטעות? פתיחה מחדש תחזיר את הכריכים שנשארו למכירה.</p><p id="reErr" class="err" role="alert"></p><button class="btn" id="reopen">פתיחה מחדש</button></section>':''}`;
+ $('back').onclick=()=>{detail=null;draw();};
+ if($('resume'))$('resume').onclick=()=>{detail=null;view='tasks';draw();scrollTo(0,0);};
+ if($('reopen'))$('reopen').onclick=e=>act(e.target,'reErr',async()=>{await rpc('kitchen_reopen_session',{p_session:s.id});detail=null;view='tasks';await load();});
+ getOrders(s).then(o=>o.map(x=>`<li class="pairrow" style="padding:10px 0"><span>${esc(x.customer_name)}, ${x.pickup_time?x.pickup_time.slice(0,5):'במקום'}${x.cancelled_at?' (בוטלה)':''}</span><span class="amt">${x.sandwich_quantity===1?'כריך אחד':x.sandwich_quantity+' כריכים'}</span></li>`).join('')||'<li class="muted">לא היו הזמנות.</li>',e=>`<li class="err">ההזמנות לא נטענו. ${esc(e.message)}</li>`).then(h=>{if(detail===s.id&&$('oldOrders'))$('oldOrders').innerHTML=h;});
+}
+function orderRow(o){
+ const drinks=DRINKS.filter(([k])=>o[k]>0).map(([k,n])=>`${n} × ${o[k]}`).join(', ');
+ const lines=(Array.isArray(o.item_details)?o.item_details:[]).map((d,i)=>`כריך ${i+1}: ${[...(d.toppings||[]),...(d.sauces||[])].join(', ')||'בלי תוספות ורטבים'}${d.note?`. הערה: ${d.note}`:''}`);
+ if(o.order_notes)lines.push('הערה להזמנה: '+o.order_notes);
+ const exact=o.pickup_time&&Number(o.pickup_time.slice(3,5))%15?` בשעה ${o.pickup_time.slice(0,5)}`:'';
+ const n=o.sandwich_quantity===1?'הכריך יחזור':o.sandwich_quantity+' הכריכים יחזרו';
+ return `<div class="order"><div class="order-row"><label class="check"><input type="checkbox" data-o="${o.id}" ${week.orders[o.id]?'checked':''}><span><b>${esc(o.customer_name)}, ${o.sandwich_quantity===1?'כריך אחד':o.sandwich_quantity+' כריכים'}${exact}</b>${drinks?`<span class="muted">שתייה: ${drinks}</span>`:''}${lines.map(l=>`<span class="muted">${esc(l)}</span>`).join('')}</span></label>${asking===o.id?'':`<button class="btn small" data-ask="${o.id}" aria-label="ביטול ההזמנה של ${esc(o.customer_name)}">ביטול</button>`}</div>${asking===o.id?`<div class="ask"><p>לבטל את ההזמנה? ${n} למכירה באתר.</p><p class="err" id="askErr" role="alert"></p><button class="btn primary" data-cancel="${o.id}">כן, לבטל</button> <button class="btn" data-ask="">לא</button></div>`:''}</div>`;
+}
+const sumS=a=>a.reduce((n,o)=>n+o.sandwich_quantity,0);
+function drawOrders(){
+ const total=ordered(),plan=cur.planned_sandwiches,money=orders.reduce((n,o)=>n+o.sandwich_quantity*PRICE+DRINKS.reduce((m,[k,,p])=>m+(o[k]||0)*p,0),0);
+ const pick=orders.filter(o=>o.pickup_time),dine=orders.filter(o=>!o.pickup_time),slots={};
+ pick.forEach(o=>{const [h,m]=o.pickup_time.split(':').map(Number),k=String(h).padStart(2,'0')+':'+String(Math.floor(m/15)*15).padStart(2,'0');((slots[h]??={})[k]??=[]).push(o);});
+ const focus=document.activeElement?.dataset?.o;
+ main.innerHTML=`<div class="top"><div><h1>הזמנות לפי שעה</h1><p class="muted num">עודכן ב‑${loadedAt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}. סמנו הזמנה אחרי שנמסרה.</p></div><button class="btn" id="reload">רענון</button></div>
+ <div class="facts num"><div><b>${total} מתוך ${plan}</b><span class="muted">כריכים הוזמנו מהכמות המתוכננת</span></div><div><b>${orders.length}</b><span class="muted">הזמנות</span></div><div><b>${f(money)} ₪</b><span class="muted">סכום ההזמנות, לא אישור תשלום</span></div></div>
+ ${total>plan?`<p class="err" style="margin-top:16px">הוזמנו ${total-plan} כריכים יותר ממה שמתוכנן. צריך עוד בשר, ראו כמויות.</p>`:''}
+ ${orders.length?'':'<p class="empty muted">עדיין אין הזמנות בסשן הזה.</p>'}
+ ${Object.keys(slots).sort((a,b)=>a-b).map(h=>{const s=slots[h];return `<section class="hour"><div class="hour-head"><h2 class="num">${h}:00 עד ${+h+1}:00</h2><span class="num">${sumS(Object.values(s).flat())} כריכים</span></div>${Object.keys(s).sort().map(k=>`<div class="slot"><div class="num">${k}<small>${sumS(s[k])===1?'כריך אחד':sumS(s[k])+' כריכים'}</small></div><div>${s[k].sort((a,b)=>a.pickup_time.localeCompare(b.pickup_time)).map(orderRow).join('')}</div></div>`).join('')}</section>`;}).join('')}
+ ${dine.length?`<section class="hour"><div class="hour-head"><h2>אוכלים במקום</h2><span class="num">${sumS(dine)} כריכים</span></div><p class="muted" style="padding-top:10px">להזמנות האלה לא נבחרה שעה.</p>${dine.map(orderRow).join('')}</section>`:''}
+ ${cancelled.length?`<section class="hour"><div class="hour-head"><h2>הזמנות שבוטלו</h2><span class="num">${cancelled.length}</span></div><p class="err" id="backErr" role="alert"></p>${cancelled.map(o=>`<div class="order order-row"><span class="muted" style="flex:1;padding:12px 0">${esc(o.customer_name)}, ${o.pickup_time?o.pickup_time.slice(0,5):'במקום'}, ${o.sandwich_quantity===1?'כריך אחד':o.sandwich_quantity+' כריכים'}</span><button class="btn small" data-restore="${o.id}" aria-label="שחזור ההזמנה של ${esc(o.customer_name)}">שחזור</button></div>`).join('')}</section>`:''}`;
+ if(focus)main.querySelector(`[data-o="${focus}"]`)?.focus({preventScroll:true});
+ $('reload').onclick=poll;
+}
+const ingTable=(rows,head)=>rows.length?`<table class="ings num">${head?`<thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
+const stepList=s=>{const l=s.split('\n').map(x=>x.trim()).filter(Boolean);return l.length?`<ol class="steps">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'';};
+const dayTasks=()=>settings.tasks.filter(x=>x.day===day),dayRecipes=()=>settings.recipes.filter(x=>x.day===day&&x.name);
+const progress=()=>{const l=[...dayRecipes(),...dayTasks()];return `${l.filter(x=>week.tasks[x.id]).length} מתוך ${l.length} בוצעו. הכמויות לפי ${f(rawKg())} ק״ג בשר נא.`;};
+const tick=(id,text,sub)=>`<label class="check"><input type="checkbox" data-t="${esc(id)}" ${week.tasks[id]?'checked':''}><span><b>${esc(text)}</b>${sub?`<span class="muted num">${esc(sub)}</span>`:''}</span></label>`;
+function drawTasks(){
+ const today=iso(),list=dayTasks(),rec=dayRecipes(),kg=rawKg();
+ main.innerHTML=`<div class="top"><div><h1>משימות ליום ${DAYS.find(d=>d[0]===day)[1]}</h1><p class="muted num" id="prog">${progress()}</p></div></div>
+ <div class="days" role="group" aria-label="בחירת יום">${DAYS.map(([d,n])=>`<button data-day="${d}" aria-pressed="${d===day}">${n}<small class="num">${add(sale,d)===today?'היום':nice(add(sale,d))}</small></button>`).join('')}</div>
+ ${list.length?`<ul class="tasks">${list.map(t=>`<li>${tick(t.id,t.text,taskText(t))}</li>`).join('')}</ul>`:rec.length?'':'<p class="empty muted">אין משימות ליום הזה. אפשר להוסיף בהגדרות.</p>'}
+ ${rec.length?`<section class="group"><h2>מתכונים להכנה</h2><ul class="tasks">${rec.map(x=>`<li>${tick(x.id,x.name)}${filled(x)?`<details class="recipe"><summary>כמויות ושלבים</summary>${ingTable(x.ings.filter(i=>i.name).map(i=>[i.name,ingAmt(x,i,kg)]))}${stepList(x.steps)}</details>`:`<div class="recipe"><button class="btn" data-write="${esc(x.id)}" aria-label="כתיבת המתכון ${esc(x.name)}">כתיבת המתכון</button></div>`}</li>`).join('')}</ul></section>`:''}`;
+}
+/* Recipe book */
+const dayName=d=>d===null?'לא חלק מהסשן':'יום '+DAYS.find(x=>x[0]===d)[1];
+function addedNote(x){
+ if(x.day===null)return 'המתכון נשמר כאן בלבד, ולא נכנס למשימות ולקניות.';
+ const s=listed(),n=[...new Set(x.ings.filter(i=>i.name&&norm(i.name)!=='מים'&&!s.has(norm(i.name))).map(i=>i.name))];
+ return n.length?`יתווספו לרשימת הקניות: ${n.join(', ')}. שאר המצרכים כבר ברשימה שלכם.`:'';
+}
+function drawRecipes(){
+ const x=settings.recipes.find(i=>i.id===recipe);
+ if(!x){
+  main.innerHTML=`<div class="top"><div><h1>מתכונים</h1><p class="muted">כל מתכון נשמר לכמות שתבחרו, ומחושב מחדש בכל סשן.</p></div><button class="btn primary" id="newR">מתכון חדש</button></div>
+  ${settings.recipes.length?`<ul class="log">${settings.recipes.map(i=>`<li><button data-recipe="${esc(i.id)}"><span><b>${esc(i.name||'מתכון בלי שם')}</b><span class="muted">${esc(dayName(i.day))}</span></span><span class="muted num">${filled(i)?`ל‑${f(i.kg)} ק״ג`:'עוד לא נכתב'}</span></button></li>`).join('')}</ul>`:'<p class="empty muted">עדיין אין מתכונים. לחצו על ״מתכון חדש״ כדי לכתוב את הראשון.</p>'}`;
+  $('newR').onclick=()=>{const n={id:'r'+Date.now(),name:'',day:0,kg:settings.benchKg,ings:[],steps:''};settings.recipes.push(n);saveSettings();recipe=n.id;editing=true;draw();scrollTo(0,0);main.querySelector('[data-r=name]').focus();};
+  return;
+ }
+ if(!editing){
+  const rows=x.ings.filter(i=>i.name),two=cur&&rawKg()!==x.kg;
+  main.innerHTML=`<div class="top"><div><h1>${esc(x.name||'מתכון בלי שם')}</h1><p class="muted">${esc(dayName(x.day))}</p></div><button class="btn" id="back">כל המתכונים</button></div>
+  ${filled(x)?ingTable(rows.map(i=>[i.name,ingAmt(x,i,x.kg),...(two?[ingAmt(x,i,rawKg())]:[])]),['מצרך',`${f(x.kg)} ק״ג`,...(two?[`סשן, ${f(rawKg())} ק״ג`]:[])])+stepList(x.steps):'<p class="empty muted">המתכון עוד לא נכתב.</p>'}
+  <button class="btn primary" id="edit" style="margin-top:24px">${filled(x)?'עריכת המתכון':'כתיבת המתכון'}</button>`;
+  $('back').onclick=()=>{recipe=null;draw();};$('edit').onclick=()=>{editing=true;draw();scrollTo(0,0);};
+  return;
+ }
+ main.innerHTML=`<div class="top"><div><h1>עריכת מתכון</h1><p class="muted">השינויים נשמרים לבד.</p></div><button class="btn primary" id="doneR">סיום</button></div>
+ <div class="stack" style="margin-top:0"><label class="f">שם המתכון<input data-r="name" value="${esc(x.name)}"></label>
+ <div class="two"><label class="f">הכמויות הן ל‑ק״ג בשר נא<input data-r="kg" type="number" inputmode="decimal" min="0" max="500" step="any" value="${x.kg}"></label><label class="f">מתי מכינים<select data-r="day">${[...DAYS.map(d=>d[0]),null].map(d=>opt(d??'',dayName(d),x.day??'')).join('')}</select></label></div></div>
+ <section class="group"><h2>מצרכים</h2><datalist id="il">${settings.items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist>
+ ${x.ings.map((g,n)=>`<div class="edit" data-ing="${n}"><input class="wide" data-g="name" list="il" aria-label="שם המצרך" placeholder="שם המצרך" value="${esc(g.name)}"><button class="btn icon" data-delg aria-label="מחיקת ${esc(g.name||'המצרך')}">${trash}</button><input class="half" data-g="qty" type="number" inputmode="decimal" min="0" step="any" aria-label="כמות" placeholder="לפי הצורך" value="${g.qty??''}"><select class="half" data-g="unit" aria-label="יחידה">${UNITS.map(u=>opt(u,u,g.unit)).join('')}</select></div>`).join('')}
+ <button class="btn" id="addG">הוספת מצרך</button><p class="muted" id="added" style="margin-top:12px">${esc(addedNote(x))}</p></section>
+ <section class="group"><label class="f"><h2>הוראות הכנה</h2><textarea data-r="steps" rows="7" placeholder="כל שלב בשורה חדשה">${esc(x.steps)}</textarea></label></section>
+ <button class="btn" id="delR" style="margin-top:28px">מחיקת המתכון</button>`;
+ $('doneR').onclick=()=>{editing=false;draw();scrollTo(0,0);};
+ $('addG').onclick=()=>{x.ings.push({name:'',qty:null,unit:'גרם'});saveSettings();draw();const e=main.querySelector(`[data-ing="${x.ings.length-1}"] input`);e.focus();e.scrollIntoView({block:'center'});};
+ $('delR').onclick=()=>{if(!confirm('למחוק את המתכון?'))return;settings.recipes=settings.recipes.filter(i=>i!==x);saveSettings();recipe=null;editing=false;draw();scrollTo(0,0);};
+}
+const shopRow=(id,name,q)=>`<li><label class="check"><input type="checkbox" data-b="${esc(id)}" ${week.shop[id]?'checked':''}><span class="pairrow"><b>${esc(name)}</b><span class="amt">${esc(q)}</span></span></label></li>`;
+function results(kg=rawKg()){
+ const n=made(kg),o=ordered(),needKg=o*settings.benchKg/settings.benchSandwiches;
+ $('results').innerHTML=`<div class="facts num"><div><b>${f(exact(kg))}</b><span class="muted">כריכים</span></div><div><b>${n}</b><span class="muted">למכירה באתר</span></div><div><b>${o}</b><span class="muted">כבר הוזמנו</span></div><div><b>${f(needKg)} ק״ג</b><span class="muted">בשר נא שצריך להזמנות האלה</span></div></div>${o>n?`<p class="err" style="margin-top:16px">הכמות לא מספיקה להזמנות. חסרים ${o-n} כריכים.</p>`:''}
+ <section class="group"><h2>בשר</h2><ul class="tasks num">${shopRow('meat','בשר נא',f(kg)+' ק״ג')}</ul></section>${groups().map(g=>`<section class="group"><h2>${esc(g)}</h2><ul class="tasks num">${settings.items.filter(i=>i.group===g).map(i=>shopRow(i.id,i.name,show(i,kg))).join('')}</ul></section>`).join('')}${extras(kg).length?`<section class="group"><h2>מהמתכונים</h2><ul class="tasks num">${extras(kg).map(x=>shopRow(x.id,x.name,x.amount)).join('')}</ul></section>`:''}`;
+}
+function drawAmounts(){
+ main.innerHTML=`<div class="top"><div><h1>כמויות</h1><p class="muted num">לפי הרשימה שלכם: ${f(settings.benchKg)} ק״ג בשר נא ל‑${settings.benchSandwiches} כריכים. סמנו מה כבר קניתם.</p></div></div>
+ <label for="kg"><h3>כמה ק״ג בשר נא בסשן?</h3></label>${kgBox('kg',rawKg())}
+ <div id="change" hidden style="margin-bottom:20px"><p class="muted" style="margin-bottom:8px">העדכון ישנה גם את מספר הכריכים שנמכרים באתר.</p><p id="kgErr" class="err" role="alert"></p><button class="btn primary" id="kgGo">עדכון הסשן</button></div><div id="results"></div>`;
+ results();
+ bindKg('kg',k=>{$('change').hidden=!okKg(k)||k===rawKg();if(okKg(k))results(k);});
+ $('kgGo').onclick=e=>act(e.target,'kgErr',async()=>{const k=Number($('kg').value);await rpc('kitchen_change_amount',{p_session:cur.id,p_raw_kg:k,p_sandwiches:made(k),p_amounts:snapshot(k)});await load();});
+}
+const opt=(v,t,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`;
+const trash='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg>';
+function drawSettings(){
+ main.innerHTML=`<div class="top"><div><h1>הגדרות</h1><p class="muted">השינויים נשמרים לבד. הכמויות כאן הן ל‑${f(settings.benchKg)} ק״ג בשר, והאתר מחשב מהן כל כמות אחרת. כמות ריקה מוצגת כ״לפי הצורך״.</p></div></div>
+ <div class="two"><label class="f">ק״ג בשר נא ברשימה<input type="number" min="0.5" max="500" step="0.5" data-s="benchKg" value="${settings.benchKg}"></label><label class="f">כריכים מהכמות הזו<input type="number" min="1" max="2000" data-s="benchSandwiches" value="${settings.benchSandwiches}"></label></div>
+ <section class="group"><h2>מצרכים</h2><datalist id="gl">${groups().map(g=>`<option value="${esc(g)}">`).join('')}</datalist>${settings.items.map(i=>`<div class="edit" data-item="${esc(i.id)}"><input class="half" data-k="name" aria-label="שם המצרך" value="${esc(i.name)}"><input class="half" data-k="group" aria-label="קטגוריה" list="gl" value="${esc(i.group)}"><button class="btn icon" data-del aria-label="מחיקת ${esc(i.name)}">${trash}</button><input class="half" data-k="qty" type="number" min="0" step="any" aria-label="כמות" placeholder="לפי הצורך" value="${i.qty??''}"><select class="half" data-k="unit" aria-label="יחידה">${UNITS.map(u=>opt(u,u,i.unit)).join('')}</select></div>`).join('')}<button class="btn" id="addItem">הוספת מצרך</button></section>
+ <section class="group"><h2>משימות</h2>${settings.tasks.map(t=>`<div class="edit" data-task="${esc(t.id)}"><input class="wide" data-k="text" aria-label="המשימה" value="${esc(t.text)}"><button class="btn icon" data-del aria-label="מחיקת המשימה ${esc(t.text)}">${trash}</button><select class="half" data-k="day" aria-label="יום">${DAYS.map(([d,n])=>opt(d,'יום '+n,t.day)).join('')}</select><details class="wide"><summary>מצרכים שמוצגים עם המשימה (${t.items.length})</summary><div class="picks">${[{id:'meat',name:'בשר נא'},...settings.items].map(i=>`<label class="check"><input type="checkbox" data-pick="${esc(i.id)}" ${t.items.includes(i.id)?'checked':''}><span>${esc(i.name)}</span></label>`).join('')}</div></details></div>`).join('')}<button class="btn" id="addTask">הוספת משימה</button></section>
+ ${DEMO?'':'<section class="group"><button class="btn" id="out">יציאה מהחשבון</button></section>'}`;
+ const addTo=(list,obj,attr)=>{list.push(obj);saveSettings();drawSettings();const e=main.querySelector(`[data-${attr}="${obj.id}"] input`);e.focus();e.scrollIntoView({block:'center'});};
+ $('addItem').onclick=()=>addTo(settings.items,{id:'i'+Date.now(),group:'כללי',name:'',qty:null,unit:'גרם'},'item');
+ $('addTask').onclick=()=>addTo(settings.tasks,{id:'t'+Date.now(),day:0,text:'',items:[]},'task');
+ if($('out'))$('out').onclick=async()=>{await flush();if(pending.size)return;try{await db('/auth/v1/logout?scope=local',{method:'POST'});}catch(e){}signOut();};
+}
+main.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.o){week.orders[d.o]=t.checked;saveWeek();}
+ else if(d.b){week.shop[d.b]=t.checked;saveWeek();}
+ else if(d.pick){const x=settings.tasks.find(i=>i.id===t.closest('.edit').dataset.task);x.items=x.items.filter(i=>i!==d.pick);if(t.checked)x.items.push(d.pick);t.closest('details').querySelector('summary').textContent=`מצרכים שמוצגים עם המשימה (${x.items.length})`;saveSettings();}
+ else if(d.t){week.tasks[d.t]=t.checked;saveWeek();$('prog').textContent=progress();}
+ else if(d.c){const id=Number(t.closest('[data-close]').dataset.close),s=sessions.find(x=>x.id===id);
+  if(d.c==='notes')s.closing.notes=t.value.trim();else{const v=Number(t.value);if(v<0){t.value=s.closing[d.c]??'';return;}s.closing[d.c]=t.value===''?null:v;}
+  save('closing:'+id,s.closing);$('facts').outerHTML=result(s,s.closed_at?s.summary:tally());}
+ else if(d.s){const v=Number(t.value);if(v>=Number(t.min)&&v<=Number(t.max)){settings[d.s]=v;saveSettings();}else t.value=settings[d.s];}
+ else if(d.r||d.g){
+  const x=settings.recipes.find(i=>i.id===recipe),g=d.g&&x.ings[Number(t.closest('.edit').dataset.ing)],v=Number(t.value);
+  if(d.r==='kg'){if(!(v>0&&v<=500)){t.value=x.kg;return;}x.kg=v;}
+  else if(d.r==='day')x.day=t.value===''?null:v;
+  else if(d.r)x[d.r]=t.value.trim();
+  else if(d.g==='qty'){if(v<0){t.value=g.qty??'';return;}g.qty=t.value===''?null:v;}
+  else g[d.g]=t.value.trim();
+  $('added').textContent=addedNote(x);saveSettings();
+ }
+ else if(d.k){
+  const row=t.closest('.edit'),x=row.dataset.item?settings.items.find(i=>i.id===row.dataset.item):settings.tasks.find(i=>i.id===row.dataset.task);
+  if(d.k==='qty'){const v=Number(t.value);if(v<0){t.value=x.qty??'';return;}x.qty=t.value===''?null:v;}
+  else if(d.k==='day')x.day=Number(t.value);
+  else if(d.k==='group')x.group=t.value.trim()||'כללי';
+  else x[d.k]=t.value.trim();
+  saveSettings();
+ }
+});
+main.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.day){day=Number(b.dataset.day);draw();main.querySelector(`[data-day="${day}"]`).focus();}
+ else if('ask' in b.dataset){asking=Number(b.dataset.ask)||null;const o=b.closest('.order').querySelector('[data-o]').dataset.o;draw();main.querySelector(asking?`[data-cancel="${o}"]`:`[data-ask="${o}"]`).focus({preventScroll:true});}
+ else if(b.dataset.cancel||b.dataset.restore){const off=!!b.dataset.cancel;act(b,off?'askErr':'backErr',async()=>{
+  try{await rpc('kitchen_cancel_order',{p_order:Number(b.dataset.cancel||b.dataset.restore),p_cancel:off});}
+  catch(e){throw new Error({'Not enough sandwiches left':'לא נשארו מספיק כריכים.','The pickup time is full':'שעת האיסוף כבר מלאה.','Not enough drinks left':'לא נשארה מספיק שתייה.'}[e.message]||e.message);}
+  asking=null;setOrders(await getOrders(cur));draw();});}
+ else if(b.dataset.log){detail=Number(b.dataset.log);draw();scrollTo(0,0);}
+ else if(b.dataset.recipe){recipe=b.dataset.recipe;editing=false;draw();scrollTo(0,0);}
+ else if(b.dataset.write){recipe=b.dataset.write;editing=true;view='recipes';draw();scrollTo(0,0);}
+ else if('delg' in b.dataset){settings.recipes.find(i=>i.id===recipe).ings.splice(Number(b.closest('.edit').dataset.ing),1);saveSettings();draw();$('addG').focus();}
+ else if('del' in b.dataset){const row=b.closest('.edit');if(!confirm('למחוק את השורה?'))return;const k=row.dataset.item?'items':'tasks',id=row.dataset.item||row.dataset.task;settings[k]=settings[k].filter(x=>x.id!==id);saveSettings();row.remove();}
+});
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;detail=recipe=asking=null;editing=false;if(view==='log')poll();draw();scrollTo(0,0);main.focus({preventScroll:true});}};
+$('endBtn').onclick=async()=>{view='end';await poll();draw();scrollTo(0,0);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving();else poll();});
+
+const demoStock={sandwich:0,cola:20,cola_zero:20,sprite:20,fanta_exotic:20,lime_soda:20};
+const demoSessions=[{id:1,sale_date:add(saleOf(iso()),-7),closed_at:'x',raw_kg:15,planned_sandwiches:70,amounts:[{name:'בשר נא',amount:'15 ק״ג'},{name:'לחמניות',amount:'לדוגמה'}],progress:{},closing:{leftover_kg:1.2,bit:2100,cash:650,expenses:1300,notes:'נגמר הברביקיו'},summary:{orders:31,prices:PRICES,sandwich:62,cola:14,cola_zero:6,sprite:3,fanta_exotic:2,lime_soda:1}}];
+function demoRpc(name,a){
+ const s=demoSessions.find(x=>x.id===a.p_session);
+ if(name==='kitchen_open_session'){Object.assign(demoStock,a.p_drinks);demoSessions.unshift({id:demoSessions.length+1,sale_date:a.p_sale_date,closed_at:null,raw_kg:a.p_raw_kg,planned_sandwiches:a.p_sandwiches,amounts:a.p_amounts,progress:{},closing:{},demo:demoOrders(a.p_sale_date)});}
+ if(name==='kitchen_cancel_order')cur.demo.find(o=>o.id===a.p_order).cancelled_at=a.p_cancel?'x':null;
+ if(name==='kitchen_change_amount')Object.assign(s,{raw_kg:a.p_raw_kg,planned_sandwiches:a.p_sandwiches,amounts:a.p_amounts});
+ if(name==='kitchen_close_session')Object.assign(s,{closed_at:'x',amounts:a.p_amounts,summary:tally()});
+ if(name==='kitchen_reopen_session')Object.assign(s,{closed_at:null,summary:null});
+}
+function demoOrders(s){
+ const T=["שום קונפי","צ׳ימיצ׳ורי","מלפפון חמוץ","בצל סגול"],S=["מיונז","איולי שום","ברביקיו"];
+ return [['דנה','19:00',2,1],['אורי','19:00',4,0],['נועם','19:20',1,1],['משפחת לוי','19:45',6,3],['תמר','20:15',2,0],['איתי','20:15',3,2],['רוני','21:00',1,0],['גיא','21:30',5,4],['מאיה',null,2,2],['עומר',null,3,0]]
+  .map(([customer_name,t,n,c],i)=>({id:i+1,created_at:s+'T08:00:00Z',customer_name,pickup_time:t&&t+':00',sandwich_quantity:n,cola_quantity:c,item_details:Array.from({length:n},(_,k)=>({toppings:T.slice(0,(i+k)%5),sauces:[S[(i+k)%3]],note:i===2?'בלי הרבה רוטב':''})),order_notes:i===3?'מגיעים עם ילדים':null}));
+}
+async function start(){
+ view=day=undefined;cur=week=detail=null;
+ $('login').hidden=true;$('app').hidden=false;$('demo').hidden=!DEMO;
+ clearInterval(timer);timer=setInterval(poll,30000);await load();
+}
+session=DEMO?null:store.get();
+if(DEMO||session)start();else $('login').hidden=false;
+})();
+</script>
+</body>
+</html>
