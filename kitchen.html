@@ -39,7 +39,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f>*{margin-top:6px;fo
 header{border-bottom:1px solid var(--line)}
 .head{max-width:880px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:8px}
 .head{min-height:66px}.week{flex:1;line-height:1.25}.week b{display:block;font-size:18px}
-nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 nav button{height:var(--nav);border:0;background:none;color:var(--muted);display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;font-weight:600}
 nav button{padding:0;box-shadow:inset 0 -3px 0 transparent}nav button[aria-current]{color:var(--ember);box-shadow:inset 0 -3px 0 var(--ember)}
 main{max-width:880px;margin:auto;padding:24px 20px}main:focus{outline:none}
@@ -83,9 +83,11 @@ main{max-width:880px;margin:auto;padding:24px 20px}main:focus{outline:none}
 .steps{margin:14px 0 0;padding-inline-start:22px;max-width:65ch}.steps li{padding:4px 0}.tasks .steps li+li{border:0}
 .empty{padding:40px 0;text-align:center}
 #toast{position:fixed;z-index:30;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:20px;max-width:440px;margin:auto;padding:12px 16px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--error);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) 110px 46px;gap:8px;padding:8px 0}
+@media(max-width:400px){nav button{font-size:12px;letter-spacing:-.02em}}
 @media(min-width:960px){
- nav{grid-template-columns:repeat(6,auto);justify-content:center;gap:4px}
- nav button{height:58px;display:flex;align-items:center;padding:0 18px;gap:10px;font-size:16px}
+ nav{grid-template-columns:repeat(7,auto);justify-content:center;gap:4px}
+ nav button{height:58px;display:flex;align-items:center;padding:0 14px;gap:10px;font-size:16px}
  .slot{grid-template-columns:90px minmax(0,1fr)}
 }
 @media print{header,nav,.kg,.banner{display:none!important}#app{padding:0}body,html{background:#fff;color:#000}}
@@ -107,6 +109,7 @@ main{max-width:880px;margin:auto;padding:24px 20px}main:focus{outline:none}
 <button data-v="tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></svg>משימות</button>
 <button data-v="amounts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg>כמויות</button>
 <button data-v="recipes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>מתכונים</button>
+<button data-v="costs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l12-3v3M15 13h3"/></svg>רווח</button>
 <button data-v="log"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 4v16M12 9h3M12 13h3"/></svg>יומן</button>
 <button data-v="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>הגדרות</button>
 </nav>
@@ -176,8 +179,9 @@ $('login').querySelector('form').onsubmit=async e=>{
 const clone=x=>JSON.parse(JSON.stringify(x));
 /* Unsaved changes are also kept on this device, so closing the page cannot lose them. */
 const backup={get(){try{return JSON.parse(localStorage.getItem('kitchenPending'))||[];}catch(e){return [];}},set(){try{pending.size?localStorage.setItem('kitchenPending',JSON.stringify([...pending])):localStorage.removeItem('kitchenPending');}catch(e){}}};
+let edits=0;
 const pending=new Map(DEMO?[]:backup.get());let saveTimer;
-function save(key,value){if(DEMO)return;pending.set(key,clone(value));backup.set();clearTimeout(saveTimer);saveTimer=setTimeout(flush,500);}
+function save(key,value){edits++;if(DEMO)return;pending.set(key,clone(value));backup.set();clearTimeout(saveTimer);saveTimer=setTimeout(flush,500);}
 async function flush(){
  clearTimeout(saveTimer);if(!pending.size||!session)return;
  let failed='';
@@ -221,7 +225,7 @@ async function load(){
   const c=sessions.find(s=>!s.closed_at)||null,o=c?await getOrders(c):[];
   if(seq!==loadSeq)return;
   cur=c;setOrders(o);loadedAt=new Date();
-  if(cur){sale=cur.sale_date;week=cur.progress={tasks:{},orders:{},shop:{},...(pending.get('progress:'+cur.id)||cur.progress)};cur.closing=pending.get('closing:'+cur.id)||cur.closing||{};
+  if(cur){sale=cur.sale_date;week=cur.progress=blank(pending.get('progress:'+cur.id)||cur.progress);cur.closing=pending.get('closing:'+cur.id)||cur.closing||{};
    const off=Math.round((new Date(iso())-new Date(sale))/864e5);day??=DAYS.some(d=>d[0]===off)?off:off>0?0:-3;view??=off===0?'orders':'tasks';}
   else{week=null;view??='tasks';}
   draw();
@@ -230,9 +234,20 @@ async function load(){
   main.innerHTML=`<div class="empty"><p class="err">לא הצלחנו לטעון את הנתונים. ${esc(e.message)}</p><br><button class="btn" id="again">נסו שוב</button></div>`;$('again').onclick=load;
  }
 }
+const blank=p=>({tasks:{},orders:{},shop:{},...p});
+/* Pick up what was saved on another device, unless something was changed here meanwhile */
+async function sync(c){
+ if(DEMO||pending.size)return;const n=edits,[x]=await db('/rest/v1/kitchen_sessions?select=progress,closing&id=eq.'+c.id);
+ if(!x||c!==cur||n!==edits||pending.size)return;
+ const next={progress:blank(x.progress),closing:x.closing||{}};
+ if(JSON.stringify(next)===JSON.stringify({progress:c.progress,closing:c.closing}))return;
+ const e=document.activeElement;if(main.contains(e)&&e.matches('input:not([type=checkbox]),textarea'))return;
+ Object.assign(c,next);week=c.progress;if(view!=='settings'&&view!=='recipes'&&view!=='amounts')draw();
+}
 async function poll(){
  if(document.hidden||!cur)return;const c=cur;
- try{const o=await getOrders(c);if(c!==cur)return;setOrders(o);loadedAt=new Date();if(view==='orders'||view==='log'&&!detail)draw();if(!pending.size)toast('');}
+ if(pending.size)await flush();
+ try{const [o]=await Promise.all([getOrders(c),sync(c)]);if(c!==cur)return;setOrders(o);loadedAt=new Date();if(view==='orders'||view==='log'&&!detail)draw();else if(view==='costs')refreshFacts(c);if(!pending.size)toast('');}
  catch(e){if(session||DEMO)toast('ההזמנות לא מתעדכנות כרגע. '+e.message,poll);}
 }
 
@@ -279,7 +294,7 @@ function draw(){
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  drawHead();if(!settings)return;
  if(!cur&&!['log','settings','recipes'].includes(view))return drawOpen();
- ({orders:drawOrders,tasks:drawTasks,amounts:drawAmounts,settings:drawSettings,recipes:drawRecipes,log:drawLog,end:drawEnd})[view]();
+ ({orders:drawOrders,tasks:drawTasks,amounts:drawAmounts,settings:drawSettings,recipes:drawRecipes,log:drawLog,costs:drawCosts,end:drawEnd})[view]();
 }
 const kgBox=(id,v)=>`<div class="kg"><button class="btn icon" type="button" data-kg="1" aria-label="הוסף קילו">+</button><input id="${id}" class="num" type="number" inputmode="decimal" min="0" max="500" step="any" value="${v}"><button class="btn icon" type="button" data-kg="-1" aria-label="הפחת קילו">−</button></div>`;
 function bindKg(id,fn){const e=$(id);e.oninput=()=>fn(Number(e.value));main.querySelectorAll('[data-kg]').forEach(b=>b.onclick=()=>{e.value=Math.min(500,Math.max(0,Number(e.value)+Number(b.dataset.kg)));fn(Number(e.value));});}
@@ -299,20 +314,38 @@ function drawOpen(){
   day=undefined;view='tasks';await load();scrollTo(0,0);
  });
 }
-/* Closing figures. They save as drafts, so expenses can be entered during the week. */
-const FIELDS=[['leftover_kg','בשר מוכן שנשאר, בק״ג'],['bit','התקבל ב‑Bit, ₪'],['cash','התקבל במזומן, ₪'],['expenses','הוצאות, ₪']];
+/* Closing figures. They save as drafts during the week. Costs are a list in closing.costs; closing.expenses keeps their total. */
+const FIELDS=[['leftover_kg','בשר מוכן שנשאר, בק״ג'],['bit','התקבל ב‑Bit, ₪'],['cash','התקבל במזומן, ₪']];
 const closingForm=s=>`<div class="stack" data-close="${s.id}"><div class="two">${FIELDS.map(([k,n])=>`<label class="f">${n}<input type="number" inputmode="decimal" min="0" step="any" data-c="${k}" value="${s.closing[k]??''}"></label>`).join('')}</div><label class="f">הערות<textarea rows="3" data-c="notes">${esc(s.closing.notes)}</textarea></label></div>`;
+const costs=s=>s.closing.costs??(s.closing.expenses==null?[]:[{id:'c0',name:'הוצאות',amount:s.closing.expenses}]);
+const costSum=s=>Math.round(costs(s).reduce((n,c)=>n+(c.amount||0),0)*100)/100;
+const hasCosts=s=>costs(s).some(c=>c.amount!=null);
+function saveCosts(s,list){s.closing.costs=list;s.closing.expenses=list.some(c=>c.amount!=null)?costSum(s):null;save('closing:'+s.id,s.closing);refreshFacts(s);}
+const costForm=s=>`<section class="group" data-costs="${s.id}"><h2>הוצאות</h2><datalist id="cl">${['בשר נא','עצים לעישון','אריזות','שתייה',...settings.items.map(i=>i.name)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ ${costs(s).map(c=>`<div class="cost" data-cost="${esc(c.id)}"><input data-m="name" list="cl" aria-label="על מה" placeholder="על מה?" value="${esc(c.name)}"><input data-m="amount" class="num" type="number" inputmode="decimal" min="0" step="any" aria-label="סכום בשקלים" placeholder="₪" value="${c.amount??''}"><button class="btn icon" data-delc aria-label="מחיקת ${esc(c.name||'ההוצאה')}">${trash}</button></div>`).join('')||'<p class="muted" style="padding:8px 0">עדיין לא נרשמו הוצאות.</p>'}
+ <button class="btn" data-addc style="margin-top:8px">הוספת הוצאה</button></section>`;
 const money=x=>x.sandwich*x.prices.sandwich+DKEYS.reduce((n,k)=>n+x[k]*x.prices[k],0);
 const tally=()=>({orders:orders.length,prices:PRICES,sandwich:ordered(),...Object.fromEntries(DKEYS.map((k,i)=>[k,orders.reduce((n,o)=>n+(o[DRINKS[i][0]]||0),0)]))});
 const got=c=>c.bit==null&&c.cash==null?null:(c.bit||0)+(c.cash||0);
+/* Income is the money received once it is entered, and the order total until then */
+const income=(s,x)=>got(s.closing)??money(x);
+const profitFact=(s,x)=>{const n=income(s,x)-costSum(s);return fact(f(Math.abs(n))+' ₪',n<0?'הפסד':'רווח');};
+function profitFacts(s){
+ const x=tally(),g=got(s.closing);
+ return `<div id="facts"><div class="facts num">${fact(f(income(s,x))+' ₪',g===null?'סכום ההזמנות':'התקבל')}${fact(f(costSum(s))+' ₪','הוצאות')}${profitFact(s,x)}</div><p class="muted" style="margin-top:12px">${hasCosts(s)?'':'הוסיפו הוצאות כדי לראות את הרווח האמיתי. '}${g===null?'ההכנסות הן לפי ההזמנות באתר, ולא אישור תשלום.':'ההכנסות הן לפי מה שרשמתם שהתקבל בביט ובמזומן.'}</p></div>`;
+}
+function refreshFacts(s){if($('facts'))$('facts').outerHTML=view==='costs'?profitFacts(s):result(s,totals(s));}
+function drawCosts(){
+ main.innerHTML=`<div class="top"><div><h1>רווח עד עכשיו</h1><p class="muted">רשמו כל הוצאה של הסשן. השינויים נשמרים לבד.</p></div></div>${profitFacts(cur)}${costForm(cur)}`;
+}
 const fact=(v,n)=>`<div><b>${v}</b><span class="muted">${n}</span></div>`;
 function result(s,x){
- const g=got(s.closing),e=s.closing.expenses;
- return `<div class="facts num" id="facts">${fact(f(Number(s.raw_kg))+' ק״ג','בשר נא')}${fact(`${x.sandwich} מתוך ${s.planned_sandwiches}`,'כריכים נמכרו')}${fact(Math.max(0,s.planned_sandwiches-x.sandwich),'כריכים לא נמכרו')}${fact(x.orders,'הזמנות')}${fact(f(money(x))+' ₪','סכום ההזמנות')}${g===null?'':fact(f(g)+' ₪','התקבל')}${g===null||e==null?'':fact(f(g-e)+' ₪','רווח')}</div>`;
+ const g=got(s.closing);
+ return `<div class="facts num" id="facts">${fact(f(Number(s.raw_kg))+' ק״ג','בשר נא')}${fact(`${x.sandwich} מתוך ${s.planned_sandwiches}`,'כריכים נמכרו')}${fact(Math.max(0,s.planned_sandwiches-x.sandwich),'כריכים לא נמכרו')}${fact(x.orders,'הזמנות')}${fact(f(money(x))+' ₪','סכום ההזמנות')}${g===null?'':fact(f(g)+' ₪','התקבל')}${hasCosts(s)?fact(f(costSum(s))+' ₪','הוצאות')+profitFact(s,x):''}</div>`;
 }
 const drinkLine=x=>DKEYS.map((k,i)=>x[k]?`${DRINKS[i][1]} ${x[k]}`:'').filter(Boolean).join(', ')||'לא נמכרה שתייה';
 function drawEnd(){
- main.innerHTML=`<div class="top"><div><h1>סיום הסשן</h1><p class="muted">אפשר להשאיר שדות ריקים ולהשלים אחר כך ביומן.</p></div><button class="btn" id="back">חזרה</button></div>${result(cur,tally())}${closingForm(cur)}
+ main.innerHTML=`<div class="top"><div><h1>סיום הסשן</h1><p class="muted">אפשר להשאיר שדות ריקים ולהשלים אחר כך ביומן.</p></div><button class="btn" id="back">חזרה</button></div>${result(cur,tally())}${closingForm(cur)}${costForm(cur)}
  <p style="margin:24px 0 12px">אחרי הסיום האתר יפסיק לקבל הזמנות עד לפתיחת הסשן הבא.</p><p id="endErr" class="err" role="alert"></p><button class="btn primary" id="endGo" style="width:100%;margin-top:8px">סיום ושמירה ביומן</button>`;
  $('back').onclick=()=>{view='tasks';draw();};
  $('endGo').onclick=e=>act(e.target,'endErr',async()=>{
@@ -326,11 +359,11 @@ const fullDate=s=>s.sale_date.split('-').reverse().map(Number).join('.');
 function drawLog(){
  const s=sessions.find(x=>x.id===detail);
  if(!s){
-  main.innerHTML=`<div class="top"><h1>יומן סשנים</h1></div>${sessions.length?`<ul class="log">${sessions.map(x=>{const g=got(x.closing),n=totals(x);return `<li><button data-log="${x.id}"><span><b class="num">חמישי, ${fullDate(x)}${tag(x)}</b><span class="muted num">${f(Number(x.raw_kg))} ק״ג, נמכרו ${n.sandwich} מתוך ${x.planned_sandwiches}</span></span><b class="num">${f(g??money(n))} ₪<span class="muted">${g===null?'סכום ההזמנות':'התקבל'}</span></b></button></li>`;}).join('')}</ul>`:'<p class="empty muted">כאן יופיע כל סשן מרגע שתפתחו אותו.</p>'}`;return;
+  main.innerHTML=`<div class="top"><h1>יומן סשנים</h1></div>${sessions.length?`<ul class="log">${sessions.map(x=>{const g=got(x.closing),n=totals(x);return `<li><button data-log="${x.id}"><span><b class="num">חמישי, ${fullDate(x)}${tag(x)}</b><span class="muted num">${f(Number(x.raw_kg))} ק״ג, נמכרו ${n.sandwich} מתוך ${x.planned_sandwiches}${hasCosts(x)?`, ${income(x,n)<costSum(x)?'הפסד':'רווח'} ${f(Math.abs(income(x,n)-costSum(x)))} ₪`:''}</span></span><b class="num">${f(g??money(n))} ₪<span class="muted">${g===null?'סכום ההזמנות':'התקבל'}</span></b></button></li>`;}).join('')}</ul>`:'<p class="empty muted">כאן יופיע כל סשן מרגע שתפתחו אותו.</p>'}`;return;
  }
  const sum=totals(s),amounts=s.closed_at?s.amounts:snapshot(rawKg());
  main.innerHTML=`<div class="top"><div><h1 class="num">סשן ${fullDate(s)}${tag(s)}</h1><p class="muted">${esc(drinkLine(sum))}</p></div><button class="btn" id="back">חזרה ליומן</button></div>${s.closed_at?'':'<button class="btn primary" id="resume" style="margin-bottom:20px">המשך הסשן</button>'}${result(s,sum)}
- <section class="group"><h2>סיכום</h2>${closingForm(s)}</section>
+ <section class="group"><h2>סיכום</h2>${closingForm(s)}</section>${costForm(s)}
  <section class="group"><h2>הכמויות בסשן</h2><ul class="tasks num">${amounts.filter(a=>!a.recipe).map(a=>`<li class="pairrow" style="padding:10px 0"><span>${esc(a.name)}</span><span class="amt">${esc(a.amount)}</span></li>`).join('')}</ul></section>
  ${amounts.some(a=>a.recipe)?`<section class="group"><h2>המתכונים בסשן</h2>${amounts.filter(a=>a.recipe).map(a=>`<details class="recipe" style="padding-inline:0"><summary>${esc(a.recipe)}</summary>${ingTable(a.ings.map(i=>[i.name,i.amount]))}${stepList(a.steps)}</details>`).join('')}</section>`:''}
  <section class="group"><h2>הזמנות</h2><ul class="tasks num" id="oldOrders"><li class="muted">טוען...</li></ul></section>
@@ -438,6 +471,8 @@ function drawSettings(){
  $('addTask').onclick=()=>addTo(settings.tasks,{id:'t'+Date.now(),day:0,text:'',items:[]},'task');
  if($('out'))$('out').onclick=async()=>{await flush();if(pending.size)return;try{await db('/auth/v1/logout?scope=local',{method:'POST'});}catch(e){}signOut();};
 }
+const costOf=e=>sessions.find(x=>x.id===Number(e.closest('[data-costs]').dataset.costs));
+const redrawCosts=s=>{main.querySelector('[data-costs]').outerHTML=costForm(s);};
 main.addEventListener('change',e=>{
  const t=e.target,d=t.dataset;
  if(d.o){week.orders[d.o]=t.checked;saveWeek();}
@@ -446,7 +481,10 @@ main.addEventListener('change',e=>{
  else if(d.t){week.tasks[d.t]=t.checked;saveWeek();$('prog').textContent=progress();}
  else if(d.c){const id=Number(t.closest('[data-close]').dataset.close),s=sessions.find(x=>x.id===id);
   if(d.c==='notes')s.closing.notes=t.value.trim();else{const v=Number(t.value);if(v<0){t.value=s.closing[d.c]??'';return;}s.closing[d.c]=t.value===''?null:v;}
-  save('closing:'+id,s.closing);$('facts').outerHTML=result(s,s.closed_at?s.summary:tally());}
+  save('closing:'+id,s.closing);refreshFacts(s);}
+ else if(d.m){const s=costOf(t),l=clone(costs(s)),c=l.find(x=>x.id===t.closest('.cost').dataset.cost),v=Number(t.value);
+  if(d.m==='name')c.name=t.value.trim();else{if(v<0){t.value=c.amount??'';return;}c.amount=t.value===''?null:v;}
+  saveCosts(s,l);}
  else if(d.s){const v=Number(t.value);if(v>=Number(t.min)&&v<=Number(t.max)){settings[d.s]=v;saveSettings();}else t.value=settings[d.s];}
  else if(d.r||d.g){
   const x=settings.recipes.find(i=>i.id===recipe),g=d.g&&x.ings[Number(t.closest('.edit').dataset.ing)],v=Number(t.value);
@@ -477,6 +515,8 @@ main.addEventListener('click',e=>{
  else if(b.dataset.log){detail=Number(b.dataset.log);draw();scrollTo(0,0);}
  else if(b.dataset.recipe){recipe=b.dataset.recipe;editing=false;draw();scrollTo(0,0);}
  else if(b.dataset.write){recipe=b.dataset.write;editing=true;view='recipes';draw();scrollTo(0,0);}
+ else if('addc' in b.dataset){const s=costOf(b);saveCosts(s,[...costs(s),{id:'c'+Date.now(),name:'',amount:null}]);redrawCosts(s);[...main.querySelectorAll('[data-m=name]')].pop().focus();}
+ else if('delc' in b.dataset){const s=costOf(b),id=b.closest('.cost').dataset.cost,c=costs(s).find(x=>x.id===id);if((c.name||c.amount!=null)&&!confirm('למחוק את ההוצאה?'))return;saveCosts(s,costs(s).filter(x=>x.id!==id));redrawCosts(s);main.querySelector('[data-addc]').focus();}
  else if('delg' in b.dataset){settings.recipes.find(i=>i.id===recipe).ings.splice(Number(b.closest('.edit').dataset.ing),1);saveSettings();draw();$('addG').focus();}
  else if('del' in b.dataset){const row=b.closest('.edit');if(!confirm('למחוק את השורה?'))return;const k=row.dataset.item?'items':'tasks',id=row.dataset.item||row.dataset.task;settings[k]=settings[k].filter(x=>x.id!==id);saveSettings();row.remove();}
 });
