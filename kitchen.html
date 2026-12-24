@@ -83,7 +83,7 @@ main{max-width:880px;margin:auto;padding:24px 20px}main:focus{outline:none}
 .steps{margin:14px 0 0;padding-inline-start:22px;max-width:65ch}.steps li{padding:4px 0}.tasks .steps li+li{border:0}
 .empty{padding:40px 0;text-align:center}
 #toast{position:fixed;z-index:30;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:20px;max-width:440px;margin:auto;padding:12px 16px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--error);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cost{display:grid;grid-template-columns:minmax(0,1fr) 110px 46px;gap:8px;padding:8px 0}
+.cost{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 46px;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.cost .wide{grid-column:1/-2}.cost .half{grid-column:span 3}.cost p{grid-column:1/-1;font-weight:600}
 @media(max-width:400px){nav button{font-size:12px;letter-spacing:-.02em}}
 @media(min-width:960px){
  nav{grid-template-columns:repeat(7,auto);justify-content:center;gap:4px}
@@ -321,8 +321,14 @@ const costs=s=>s.closing.costs??(s.closing.expenses==null?[]:[{id:'c0',name:'ה�
 const costSum=s=>Math.round(costs(s).reduce((n,c)=>n+(c.amount||0),0)*100)/100;
 const hasCosts=s=>costs(s).some(c=>c.amount!=null);
 function saveCosts(s,list){s.closing.costs=list;s.closing.expenses=list.some(c=>c.amount!=null)?costSum(s):null;save('closing:'+s.id,s.closing);refreshFacts(s);}
+/* A cost is a total, or kilos times a price per kilo (by:'kg'); amount always holds the total */
+const kgTotal=c=>c.kg==null||c.perKg==null?null:Math.round(c.kg*c.perKg*100)/100;
+const kgText=c=>kgTotal(c)!=null?`סה״כ ${f(c.amount)} ₪`:'מלאו ק״ג ומחיר לק״ג.'+(c.amount==null?'':` בינתיים נספר הסכום הקודם, ${f(c.amount)} ₪.`);
+const costNum=(c,k,cls,label)=>`<label class="f ${cls}">${label}<input data-m="${k}" class="num" type="number" inputmode="decimal" min="0" step="any" value="${c[k]??''}"></label>`;
+const costRow=c=>`<div class="cost" data-cost="${esc(c.id)}"><input class="wide" data-m="name" list="cl" aria-label="על מה" placeholder="על מה?" value="${esc(c.name)}"><button class="btn icon" data-delc aria-label="מחיקת ${esc(c.name||'ההוצאה')}">${trash}</button>
+ <label class="f ${c.by==='kg'?'wide':'half'}">איך לחשב<select data-m="by">${opt('sum','סכום',c.by||'sum')}${opt('kg','לפי ק״ג',c.by||'sum')}</select></label>${c.by==='kg'?costNum(c,'kg','half','ק״ג')+costNum(c,'perKg','half','מחיר לק״ג, ₪')+`<p class="num" data-total aria-live="polite">${kgText(c)}</p>`:costNum(c,'amount','half','סכום, ₪')}</div>`;
 const costForm=s=>`<section class="group" data-costs="${s.id}"><h2>הוצאות</h2><datalist id="cl">${['בשר נא','עצים לעישון','אריזות','שתייה',...settings.items.map(i=>i.name)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- ${costs(s).map(c=>`<div class="cost" data-cost="${esc(c.id)}"><input data-m="name" list="cl" aria-label="על מה" placeholder="על מה?" value="${esc(c.name)}"><input data-m="amount" class="num" type="number" inputmode="decimal" min="0" step="any" aria-label="סכום בשקלים" placeholder="₪" value="${c.amount??''}"><button class="btn icon" data-delc aria-label="מחיקת ${esc(c.name||'ההוצאה')}">${trash}</button></div>`).join('')||'<p class="muted" style="padding:8px 0">עדיין לא נרשמו הוצאות.</p>'}
+ ${costs(s).map(costRow).join('')||'<p class="muted" style="padding:8px 0">עדיין לא נרשמו הוצאות.</p>'}
  <button class="btn" data-addc style="margin-top:8px">הוספת הוצאה</button></section>`;
 const money=x=>x.sandwich*x.prices.sandwich+DKEYS.reduce((n,k)=>n+x[k]*x.prices[k],0);
 const tally=()=>({orders:orders.length,prices:PRICES,sandwich:ordered(),...Object.fromEntries(DKEYS.map((k,i)=>[k,orders.reduce((n,o)=>n+(o[DRINKS[i][0]]||0),0)]))});
@@ -483,7 +489,13 @@ main.addEventListener('change',e=>{
   if(d.c==='notes')s.closing.notes=t.value.trim();else{const v=Number(t.value);if(v<0){t.value=s.closing[d.c]??'';return;}s.closing[d.c]=t.value===''?null:v;}
   save('closing:'+id,s.closing);refreshFacts(s);}
  else if(d.m){const s=costOf(t),l=clone(costs(s)),c=l.find(x=>x.id===t.closest('.cost').dataset.cost),v=Number(t.value);
-  if(d.m==='name')c.name=t.value.trim();else{if(v<0){t.value=c.amount??'';return;}c.amount=t.value===''?null:v;}
+  const row=t.closest('.cost');
+  if(d.m==='name')c.name=t.value.trim();
+  else if(d.m==='by'){
+   if(t.value==='kg'){c.by='kg';c.kg??=c.name.includes('בשר')?Number(s.raw_kg):null;c.perKg??=null;c.amount=kgTotal(c)??c.amount;}else delete c.by;
+   saveCosts(s,l);row.outerHTML=costRow(c);main.querySelector(`[data-cost="${c.id}"] [data-m=by]`).focus();return;
+  }
+  else{if(v<0){t.value=c[d.m]??'';return;}c[d.m]=t.value===''?null:v;if(c.by==='kg'){c.amount=kgTotal(c);row.querySelector('[data-total]').textContent=kgText(c);}}
   saveCosts(s,l);}
  else if(d.s){const v=Number(t.value);if(v>=Number(t.min)&&v<=Number(t.max)){settings[d.s]=v;saveSettings();}else t.value=settings[d.s];}
  else if(d.r||d.g){
